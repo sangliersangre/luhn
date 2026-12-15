@@ -51,7 +51,7 @@
  *         ...
  *
  *    4. luhn -c[v/s/i] 1234567 [...]     (or: luhn --color 1234567)
- *       Colored output.
+ *       Coloured output.
  *
  *    5. cat filename1.txt | luhn -i        (or: ... | luhn --stdin)
  *       Output:
