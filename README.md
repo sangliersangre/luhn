@@ -1,0 +1,93 @@
+Luhn
+====
+
+## Description ##
+
+Tiny program for calculating control number using Luhn algorythm.  
+
+Made for POSIX systems. (Linux, MacOS, etc.)  
+Compiles with both "GCC" and "Clang" compilers.
+
+
+Inspired by 'coreutils' flavour.  
+Handcrafted with love without use of Ai.
+
+***
+
+## Installation: ##
+
+### Get the code. ###
+
+```bash
+git clone https://github.com/sangliersangre/luhn
+cd luhn
+```
+### Build. ###
+
+```bash
+make
+```
+
+Or manually compile:
+```bash
+cc -O3 -std=c2x -Wall
+```
+
+
+***
+
+## USAGE: ##
+
+1. <code>__$> luhn 1234567__</code>  
+       Output:  
+         1234567**x**  
+    * <code>__$> luhn 1234567 7654321 ...__</code>  
+       Output:  
+         1234567**x**  
+         7654321**y**  
+         ...  
+
+2. <code>__$> luhn -s 1234567__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*luhn --single 1234567*</code>)  
+       Output:  
+         **x**  
+
+    * <code>__$> luhn -s 1234567 7654321 ...__</code>  
+       Output:  
+         **x**  
+         **y**  
+         **...**  
+
+3. <code>__$> luhn -v 1234567__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*luhn --verbose 1234567*</code>)  
+       Output:  
+       ```
+         Input parameter [1]: 1234567  
+             Counted Luhn algorithm digit: x  
+             Concatenated string: 1234567x  
+       ```
+
+    * <code>__$> luhn -v 1234567 7654321__</code>  
+       Output:  
+       ```
+         Input parameter [1]: 1234567  
+             Counted Luhn algorithm digit: x  
+             Concatenated string: 1234567x  
+         Input parameter [2]: 7654321  
+             Counted Luhn algorithm digit: y  
+             Concatenated string: 7654321y  
+         ...  
+         ```
+
+4. <code>__$> luhn -c[v/s/i] 1234567 [...]__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*luhn --color 1234567*</code>)  
+       *Coloured* output.  
+
+5. <code>__$> cat filename1.txt | luhn -i__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*... | luhn --stdin*</code>)  
+       Output:  
+         1234567**x**  
+         7654321**y**  
+         ...  
+
+6. <code>__$> luhn -i < filename1.txt > filename2.txt__</code>  
+       Input:<code>&nbsp;&nbsp;<-<-<&nbsp;</code>  filename1.txt  
+       Output:<code>&nbsp;>->->&nbsp;</code>  filename2.txt  
+
+***
