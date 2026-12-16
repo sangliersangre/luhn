@@ -24,11 +24,7 @@ cd luhn
 ```
 ### Build. ###
 
-```bash
-make
-```
-
-Or manually compile:
+Compile:
 ```bash
 cc -O3 -std=c2x -Wall
 ```
