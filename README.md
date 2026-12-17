@@ -24,9 +24,14 @@ cd luhn
 ```
 ### Build. ###
 
-Compile:
 ```bash
-cc -O3 -std=c2x -Wall luhn.c -o luhn
+make
+sudo make install
+```
+
+Or manually compile:
+```bash
+cc -O2 -std=c2x -Wall luhn.c -o luhn
 ```
 
 
