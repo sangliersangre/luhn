@@ -48,7 +48,7 @@ clean:
 	rm -vrf build
 
 install:
-	install -m 755 luhn /usr/local/bin/luhn
+	install -m 755 $(BUILD_DIR)/$(TARGET) /usr/local/bin/luhn
 
 uninstall:
 	rm -f /usr/local/bin/luhn

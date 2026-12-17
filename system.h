@@ -94,13 +94,14 @@ set_program_name (char *Program_name)
         while (Program_name[i] != '/' && i > 0)
             {  --i; }
 
-        //if (i >= 0) ++i; // always true cause unsigned
-                           // what would be if 'i' would be of int type?
-        ++i;
+        if (i == 0 && Program_name[i] != '/')
+            ; /* empty */
+        else
+            ++i;
 
         program_name = &Program_name[i];
     }
-      //else program_name = PROGRAM_NAME
+
 }
 
 #define case_GETOPT_VERSION_CHAR(Program_name, Authors)         \
