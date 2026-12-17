@@ -26,7 +26,7 @@ cd luhn
 
 Compile:
 ```bash
-cc -O3 -std=c2x -Wall
+cc -O3 -std=c2x -Wall luhn.c -o luhn
 ```
 
 
