@@ -5,6 +5,8 @@
  *  Counts control digit using Luhn algorithm.
  *  Start date: December 2026
  *
+ *  URL: https://github.com/sangliersangre/luhn
+ *
  *  Please do compile with option: -std=c2x
  *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
