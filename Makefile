@@ -10,7 +10,7 @@ REL_CFLAGS  := -O2 -march=native -mtune=native -flto -DNDEBUG
 REL_LDFLAGS := -flto
 
 # Debug options
-DBG_CFLAGS  := -O0 -g -Wpedantic -Wcast=qual -Wno-unused-function -fsanitize=address,undefined -fno-omit-frame-pointer
+DBG_CFLAGS  := -O0 -g -Wpedantic -Wcast-qual -Wno-unused-function -fsanitize=address,undefined -fno-omit-frame-pointer
 DBG_LDFLAGS := -fsanitize=address,undefined
 
 # Choice
