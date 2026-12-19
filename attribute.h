@@ -10,6 +10,12 @@
 #  define ATTRIBUTE_UNSEQUENCED __attribute__ ((__unsequenced__)) //[[__unsequenced__]]
 #endif
 
+#if defined(__GCC__) || defined(__clang__)
+#  define ATTRIBUTE_ALWAYS_INLINE __attribute__ ((__always_inline__))
+#else
+#  define ATTRIBUTE_ALWAYS_INLINE /* empty */
+#endif
+
 //#if !defined(__STDC_VERSION__) || (__STDC_VERSION__ < 199901L)
     //
 //#endif
