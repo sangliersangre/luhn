@@ -194,6 +194,7 @@ Usage: %s [OPTION]... NUMERIC STRING [NUMERIC STRING 2 ... NUMERIC STRING N]\n\
 }
 
 /* Checks the size of input string.  */
+ATTRIBUTE_ALWAYS_INLINE
 ATTRIBUTE_UNSEQUENCED
 static inline bool
 is_approp_sz (const char chk_str[restrict static 1])                                   //(const char * const chk_str)
@@ -204,6 +205,7 @@ is_approp_sz (const char chk_str[restrict static 1])                            
 }
 
 /* returns -(symbol position) if there was unsufficient symbol in input string */
+ATTRIBUTE_ALWAYS_INLINE
 ATTRIBUTE_UNSEQUENCED                                                                  // Pure function, attribute [[unsequenced]]
 static inline short int                                                                // 'static' - trying to force 'inline'
 makeLuhn (const char inval[restrict static MIN_STR_LEN])
