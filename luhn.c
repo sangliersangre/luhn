@@ -260,6 +260,30 @@ makeLuhn (const char inval[restrict static MIN_STR_LEN])
 
 }
 
+ATTRIBUTE_ALWAYS_INLINE
+static inline void
+print_wrong_sym_msg (const bool txt_color, const unsigned short int pos)
+{
+    if (txt_color)
+        fprintf (stdout, \
+                        "%c%c%d%c%d%c" \
+                 WARN_UNCORR_SYM \
+                        "%s",
+
+                        C_ESC,
+                        C_LBR,
+                        I_BOLD,
+                        C_SPR,
+                        I_FG + I_RED,
+                        C_FIN,
+                 pos,
+                        S_RESET
+                        );
+    else
+        fprintf (stdout, WARN_UNCORR_SYM, pos);
+ 
+}
+
 void
 prepare_result (const char inval[restrict static MIN_STR_LEN],
                 const bool color, const bool verbose,
@@ -427,23 +451,7 @@ prepare_result (const char inval[restrict static MIN_STR_LEN],
                     /* Uncorrect symbol in input string (not a digit) [ IN THE LAST CHECKED DIGIT ] */
                     /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (i+1)); */
 
-                    if (color)
-                        fprintf (stdout, \
-                                         "%c%c%d%c%d%c" \
-                                 WARN_UNCORR_SYM \
-                                         "%s",
-
-                                          C_ESC,
-                                          C_LBR,
-                                          I_BOLD,
-                                          C_SPR,
-                                          I_FG + I_RED,
-                                          C_FIN,
-                                 ((int) i + 1),
-                                          S_RESET
-                                          );
-                    else
-                        fprintf (stdout, WARN_UNCORR_SYM, ((int) i + 1));
+                    print_wrong_sym_msg (color, (i + 1));
                 }
 
             }
@@ -451,23 +459,7 @@ prepare_result (const char inval[restrict static MIN_STR_LEN],
             {
                 /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (-cld)); */
 
-                if (color)
-                    fprintf (stdout, \
-                                     "%c%c%d%c%d%c" \
-                             WARN_UNCORR_SYM \
-                                     "%s",
-
-                                      C_ESC,
-                                      C_LBR,
-                                      I_BOLD,
-                                      C_SPR,
-                                      I_FG + I_RED,
-                                      C_FIN,
-                             (-cld),
-                                      S_RESET
-                                      );
-                else
-                    fprintf (stdout, WARN_UNCORR_SYM, (-cld));
+                print_wrong_sym_msg (color, (unsigned int)(-cld));
             }
         }
         else /* !check : Other options.  */
@@ -607,23 +599,7 @@ prepare_result (const char inval[restrict static MIN_STR_LEN],
             {
                 /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (-ld)); */
 
-                if (color)
-                    fprintf (stdout, \
-                                     "%c%c%d%c%d%c" \
-                             WARN_UNCORR_SYM \
-                                     "%s",
-
-                                      C_ESC,
-                                      C_LBR,
-                                      I_BOLD,
-                                      C_SPR,
-                                      I_FG + I_RED,
-                                      C_FIN,
-                             (-ld),
-                                      S_RESET
-                                      );
-                else
-                    fprintf (stdout, WARN_UNCORR_SYM, (-ld));
+                print_wrong_sym_msg (color, (unsigned int)(-ld));
             }
 
         } /////////////////////////
