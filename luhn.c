@@ -150,12 +150,21 @@
                                   "\360\237\220\227 Sanglier \360\237\252\242  Sangre \360\237\251\270")
 //#define AUTHORS proper_name ("sangliersangre")
 
+/* For long options that have no equivalent short option, use a
+   non-character as a pseudo short option, starting with CHAR_MAX + 1.  */
+
+enum
+{
+    CHECK = CHAR_MAX + 1
+};
+
 static struct option const long_options[] =
 {
     {"color",   no_argument, NULL, 'c'},
     {"verbose", no_argument, NULL, 'v'},
     {"single",  no_argument, NULL, 's'},
     {"stdin",   no_argument, NULL, 'i'},
+    {"check",   no_argument, NULL, CHECK},
     {GETOPT_HELP_OPTION_DECL},
     {GETOPT_VERSION_OPTION_DECL},
     {NULL, 0, NULL, 0}
@@ -186,6 +195,7 @@ Usage: %s [OPTION]... NUMERIC STRING [NUMERIC STRING 2 ... NUMERIC STRING N]\n\
    -v, --verbose   verbose output\n\
    -s, --single    single digit output\n\
    -i, --stdin     get input data from STDIN\n\
+       --check     check number with added last Luhn digit\n\
    ", stdout);
         fputs (HELP_OPTION_DESCRIPTION, stdout);
         fputs (VERSION_OPTION_DESCRIPTION, stdout);
@@ -252,164 +262,371 @@ makeLuhn (const char inval[restrict static MIN_STR_LEN])
 
 void
 prepare_result (const char inval[restrict static MIN_STR_LEN],
-                const bool color, const bool verbose, const bool single,
+                const bool color, const bool verbose,
+                const bool single, const bool check,
                 int str_num)
 {
     if (is_approp_sz (inval))
     {
-        const short int ld = makeLuhn (inval);
-
-        if (ld >= 0)
+        if (check) 
         {
-            if (single)
-                if (color)
-                    if (str_num % 2)
-                        fprintf (stdout, "%c%c%d%c%d%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_RED,
-                                          C_FIN,
-                                      ld,
-                                          S_RESET
-                                          );
+            
+            size_t i = MIN_STR_LEN;                                       // no sense to use 0
+            while (inval[i] != '\0')
+                { ++i; }
+            --i;
 
-                    else
-                        fprintf (stdout, "%c%c%d%c%d%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_BLUE,
-                                          C_FIN,
-                                      ld,
-                                          S_RESET
-                                          );
-                else
-                    fprintf (stdout, "%d\n", ld);
-            else if (verbose)
+            char buffer[MAX_STR_LEN] = {0};
+            
+            size_t j;
+            for (j = 0; j < i; ++j) 
             {
-                if (color)
+                buffer[j] = inval[j];
+            }
+
+            buffer[j+1] = '\0';
+
+            const short int cld = makeLuhn (buffer);
+
+            if (cld >= 0)
+            {
+
+                if ( ISDIGIT (inval[i]) )
                 {
-                    fprintf (stdout, "Input parameter [" \
-                                         "%c%c%d%c%d%c%d%s]: " \
-                                         "%c%c%d%c%d%c%s%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_BOLD,
-                                          C_SPR,
-                                          I_FG + I_GREEN,
-                                          C_FIN,
-                                      str_num,
-                                          S_RESET,
+                    const short int checked_digit = inval[i] - '0';
 
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FAINT,
-                                          C_SPR,
-                                          I_FG + I_YELLOW,
-                                          C_FIN,
-                                      inval,
-                                          S_RESET
-                                          );
+                    if (cld == checked_digit)
+                    {
+                        if (color)
+                        {
+                            if (str_num % 2)
+                            {
+                                fprintf (stdout, "%c%c%d%c%s%s" \
+                                                 "%c%c%d%c%d%s ",
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_YELLOW,
+                                                  C_FIN,
+                                              buffer,
+                                                  S_RESET,
 
-                    fprintf (stdout, "    Counted Luhn algorithm digit: " \
-                                         "%c%c%d%c%d%c%d%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_BOLD,
-                                          C_SPR,
-                                          I_FG + I_RED,
-                                          C_FIN,
-                                      ld,
-                                          S_RESET
-                                          );
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_RED,
+                                                  C_FIN,
+                                              checked_digit,
+                                                  S_RESET
+                                                  );
+                            }
+                            else
+                            {
+                                 fprintf (stdout, "%c%c%d%c%s%s" \
+                                                 "%c%c%d%c%d%s ",
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_GREEN,
+                                                  C_FIN,
+                                              buffer,
+                                                  S_RESET,
 
-                    fprintf (stdout, "    Concatenated string: " \
-                                         "%c%c%d%c%s%s" \
-                                         "%c%c%d%c%d%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_YELLOW,
-                                          C_FIN,
-                                      inval,
-                                          S_RESET,
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_BLUE,
+                                                  C_FIN,
+                                              checked_digit,
+                                                  S_RESET
+                                                  );
+                            }
 
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_RED,
-                                          C_FIN,
-                                      ld,
-                                          S_RESET
-                                          );
+                            fprintf (stdout, "%c%c%d%cis valid%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_CYAN,
+                                              C_FIN,
+                                              S_RESET
+                                              );
+                        }
+                        else // (!color)
+                            fprintf (stdout, "%s is valid\n", inval);
+                    }
+                    else // (cld != checked_digit)
+                    {
+                        if (color)
+                        {
+                            if (str_num % 2)
+                            {
+                                fprintf (stdout, "%c%c%d%c%s%s" \
+                                                 "%c%c%d%c%d%s ",
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_YELLOW,
+                                                  C_FIN,
+                                              buffer,
+                                                  S_RESET,
+
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_RED,
+                                                  C_FIN,
+                                              checked_digit,
+                                                  S_RESET
+                                                  );
+                            }
+                            else
+                            {
+                                 fprintf (stdout, "%c%c%d%c%s%s" \
+                                                 "%c%c%d%c%d%s ",
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_GREEN,
+                                                  C_FIN,
+                                              buffer,
+                                                  S_RESET,
+
+                                                  C_ESC,
+                                                  C_LBR,
+                                                  I_FG + I_BLUE,
+                                                  C_FIN,
+                                              checked_digit,
+                                                  S_RESET
+                                                  );
+                            }
+
+                            fprintf (stdout, "%c%c%d%c%d%cis NOT VALID!%s",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_BOLD,
+                                              C_SPR,
+                                              I_FG + I_RED,
+                                              C_FIN,
+                                              S_RESET
+                                              );
+                            
+                            fprintf (stdout, " (Last digit should be: ");
+                            fprintf (stdout, "%c%c%d%c%d%c" \
+                                             "%d" \
+                                             "%s",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_BOLD,
+                                              C_SPR,
+                                              I_FG + I_RED,
+                                              C_FIN,
+                                        cld,
+                                              S_RESET
+                                              );
+                            fprintf (stdout, ")\n");
+                        }
+                        else // (!color)
+                            fprintf (stdout, "%s is NOT VALID! (Last digit should be: %d)\n", inval, cld);
+                    }
                 }
                 else
                 {
-                    fprintf (stdout, "Input parameter [%d]: %s\n", str_num, inval);
-                    fprintf (stdout, "    Counted Luhn algorithm digit: %d\n", ld);
-                    fprintf (stdout, "    Concatenated string: %s%d\n", inval, ld);
-                }
-            }
-            else  /* Standart output.  */
-                if (color)
-                    if (str_num % 2)
-                        fprintf (stdout, "%c%c%d%c%s%s" \
-                                         "%c%c%d%c%d%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_YELLOW,
-                                          C_FIN,
-                                      inval,
-                                          S_RESET,
+                    //print [ERR] wrong symbol on pos [i], e.g. (i+1) 
+                    /* Uncorrect symbol in input string (not a digit) [ IN THE LAST CHECKED DIGIT ] */
+                    /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (i+1)); */
+
+                    if (color)
+                        fprintf (stdout, \
+                                         "%c%c%d%c%d%c" \
+                                 WARN_UNCORR_SYM \
+                                         "%s",
 
                                           C_ESC,
                                           C_LBR,
+                                          I_BOLD,
+                                          C_SPR,
                                           I_FG + I_RED,
                                           C_FIN,
-                                      ld,
+                                 ((int) i + 1),
                                           S_RESET
                                           );
                     else
-                        fprintf (stdout, "%c%c%d%c%s%s" \
-                                         "%c%c%d%c%d%s\n",
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_GREEN,
-                                          C_FIN,
-                                      inval,
-                                          S_RESET,
+                        fprintf (stdout, WARN_UNCORR_SYM, ((int) i + 1));
+                }
 
-                                          C_ESC,
-                                          C_LBR,
-                                          I_FG + I_BLUE,
-                                          C_FIN,
-                                      ld,
-                                          S_RESET
-                                          );
+            }
+            else  /* Uncorrect symbol in input string (not a digit) [ BEFORE CHECKED DIGIT ] */
+            {
+                /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (-cld)); */
+
+                if (color)
+                    fprintf (stdout, \
+                                     "%c%c%d%c%d%c" \
+                             WARN_UNCORR_SYM \
+                                     "%s",
+
+                                      C_ESC,
+                                      C_LBR,
+                                      I_BOLD,
+                                      C_SPR,
+                                      I_FG + I_RED,
+                                      C_FIN,
+                             (-cld),
+                                      S_RESET
+                                      );
                 else
-                    fprintf (stdout, "%s%d\n", inval, ld);
-
+                    fprintf (stdout, WARN_UNCORR_SYM, (-cld));
+            }
         }
-        else  /* Uncorrect symbol in input string (not a digit) */
+        else /* !check : Other options.  */
         {
-            /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (-ld)); */
 
-            if (color)
-                fprintf (stdout, \
-                                 "%c%c%d%c%d%c" \
-                         WARN_UNCORR_SYM \
-                                 "%s",
+            const short int ld = makeLuhn (inval);
 
-                                  C_ESC,
-                                  C_LBR,
-                                  I_BOLD,
-                                  C_SPR,
-                                  I_FG + I_RED,
-                                  C_FIN,
-                         (-ld),
-                                  S_RESET
-                                  );
-            else
-                fprintf (stdout, WARN_UNCORR_SYM, (-ld));
-        }
+            if (ld >= 0)
+            {
+                if (single)
+                    if (color)
+                        if (str_num % 2)
+                            fprintf (stdout, "%c%c%d%c%d%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_RED,
+                                              C_FIN,
+                                          ld,
+                                              S_RESET
+                                              );
 
+                        else
+                            fprintf (stdout, "%c%c%d%c%d%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_BLUE,
+                                              C_FIN,
+                                          ld,
+                                              S_RESET
+                                              );
+                    else
+                        fprintf (stdout, "%d\n", ld);
+                else if (verbose)
+                {
+                    if (color)
+                    {
+                        fprintf (stdout, "Input parameter [" \
+                                             "%c%c%d%c%d%c%d%s]: " \
+                                             "%c%c%d%c%d%c%s%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_BOLD,
+                                              C_SPR,
+                                              I_FG + I_GREEN,
+                                              C_FIN,
+                                          str_num,
+                                              S_RESET,
+
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FAINT,
+                                              C_SPR,
+                                              I_FG + I_YELLOW,
+                                              C_FIN,
+                                          inval,
+                                              S_RESET
+                                              );
+
+                        fprintf (stdout, "    Counted Luhn algorithm digit: " \
+                                             "%c%c%d%c%d%c%d%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_BOLD,
+                                              C_SPR,
+                                              I_FG + I_RED,
+                                              C_FIN,
+                                          ld,
+                                              S_RESET
+                                              );
+
+                        fprintf (stdout, "    Concatenated string: " \
+                                             "%c%c%d%c%s%s" \
+                                             "%c%c%d%c%d%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_YELLOW,
+                                              C_FIN,
+                                          inval,
+                                              S_RESET,
+
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_RED,
+                                              C_FIN,
+                                          ld,
+                                              S_RESET
+                                              );
+                    }
+                    else
+                    {
+                        fprintf (stdout, "Input parameter [%d]: %s\n", str_num, inval);
+                        fprintf (stdout, "    Counted Luhn algorithm digit: %d\n", ld);
+                        fprintf (stdout, "    Concatenated string: %s%d\n", inval, ld);
+                    }
+                }
+                else  /* Standart output.  */
+                    if (color)
+                        if (str_num % 2)
+                            fprintf (stdout, "%c%c%d%c%s%s" \
+                                             "%c%c%d%c%d%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_YELLOW,
+                                              C_FIN,
+                                          inval,
+                                              S_RESET,
+
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_RED,
+                                              C_FIN,
+                                          ld,
+                                              S_RESET
+                                              );
+                        else
+                            fprintf (stdout, "%c%c%d%c%s%s" \
+                                             "%c%c%d%c%d%s\n",
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_GREEN,
+                                              C_FIN,
+                                          inval,
+                                              S_RESET,
+
+                                              C_ESC,
+                                              C_LBR,
+                                              I_FG + I_BLUE,
+                                              C_FIN,
+                                          ld,
+                                              S_RESET
+                                              );
+                    else
+                        fprintf (stdout, "%s%d\n", inval, ld);
+
+            }
+            else  /* Uncorrect symbol in input string (not a digit) */
+            {
+                /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (-ld)); */
+
+                if (color)
+                    fprintf (stdout, \
+                                     "%c%c%d%c%d%c" \
+                             WARN_UNCORR_SYM \
+                                     "%s",
+
+                                      C_ESC,
+                                      C_LBR,
+                                      I_BOLD,
+                                      C_SPR,
+                                      I_FG + I_RED,
+                                      C_FIN,
+                             (-ld),
+                                      S_RESET
+                                      );
+                else
+                    fprintf (stdout, WARN_UNCORR_SYM, (-ld));
+            }
+
+        } /////////////////////////
     }
     else  /* Uncorrect length of the input string.
              Too short or too long.  */
@@ -442,10 +659,12 @@ main (int argc, char* argv[argc+1])
     bool pr_verbose = false;
     bool pr_single = false;
     bool g_stdin = false;
+    bool v_check = false;
 
     set_program_name (argv[0]);
 
     int optc;
+
     while ( (optc = getopt_long (argc, argv, "cvsi", long_options, NULL)) != -1 )
         switch (optc)
         {
@@ -465,6 +684,10 @@ main (int argc, char* argv[argc+1])
                 g_stdin = true;
                 break;
 
+            case CHECK: /* Check number with last Luhn digit.  */
+                v_check = true;
+                break;
+
             case_GETOPT_HELP_CHAR;
 
             case_GETOPT_VERSION_CHAR (PROGRAM_NAME, AUTHORS);
@@ -480,7 +703,8 @@ main (int argc, char* argv[argc+1])
 
         if (argint < argc)
         {
-            prepare_result (argv[argint], pr_color, pr_verbose, pr_single,
+            prepare_result (argv[argint],
+                            pr_color, pr_verbose, pr_single, v_check,
                             argint - 1);   // @TODO: check all cases for (argint-1) [weak point]- should be more complex value?
         }
         else  /* (argc >= argint) e.g. no string parameters sent to program.   */
@@ -494,14 +718,15 @@ main (int argc, char* argv[argc+1])
 
                 while ( (ch = getchar()) != EOF )
                 {
-                    if (ISSPACE(ch))    //(ch == ' ' || ch == '\t' || ch == '\n')   //isspace(ch))
+                    if (ISSPACE(ch))
                     {
                         word[offset] = '\0';
 
                         if (offset > 0)
                         {
                             ++word_count;
-                            prepare_result (word, pr_color, pr_verbose, pr_single,
+                            prepare_result (word,
+                                            pr_color, pr_verbose, pr_single, v_check,
                                             word_count);
                         }
                         offset = 0;
@@ -515,7 +740,8 @@ main (int argc, char* argv[argc+1])
                         {
                             word[offset] = '\0';
                             ++word_count;
-                            prepare_result (word, pr_color, pr_verbose, pr_single,
+                            prepare_result (word,
+                                            pr_color, pr_verbose, pr_single, v_check,
                                             word_count);
                             offset = 0;
                         }
