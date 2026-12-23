@@ -104,7 +104,6 @@ cc -O2 -std=c2x -Wall luhn.c -o luhn
 7. <code>__$> luhn -i < filename1.txt > filename2.txt__</code>  
        Input:<code>&nbsp;&nbsp;<-<-<&nbsp;</code>  filename1.txt  
        Output:<code>&nbsp;>->->&nbsp;</code>  filename2.txt  
-       
        <code>&nbsp;&nbsp;&nbsp;&nbsp;</code>  
        OR  
        <code>&nbsp;&nbsp;&nbsp;&nbsp;</code>  
