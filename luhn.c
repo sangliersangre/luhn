@@ -55,13 +55,31 @@
  *    4. luhn -c[v/s/i] 1234567 [...]     (or: luhn --color 1234567)
  *       Coloured output.
  *
- *    5. cat filename1.txt | luhn -i        (or: ... | luhn --stdin)
+ *    5. luhn [-c] --check 1234567
+ *       Output:
+ *         1234567 is NOT VALID! (Last digit should be: 6)
+ *
+ *    6. cat filename1.txt | luhn -i[cv]        (or: ... | luhn --stdin)
  *       Output:
  *         1234567x
  *         7654321y
  *         ...
  *
- *    6. luhn -i < filename1.txt > filename2.txt
+ *       OR
+ *
+ *       cat filename1.txt | luhn -i[c] --check    (or: ... | luhn --stdin --check)
+ *       Output:
+ *         1234567x is valid
+ *         7654321y is NOT VALID! (Last digit should be: z)
+ *         ...
+ *
+ *    7. luhn -i[cv] < filename1.txt > filename2.txt
+ *       Input:  <-<-<  filename1.txt
+ *       Output: >->->  filename2.txt
+ *
+ *       OR
+ *
+ *       luhn -i[c] --check < filename1.txt > filename2.txt
  *       Input:  <-<-<  filename1.txt
  *       Output: >->->  filename2.txt
  *
@@ -281,7 +299,7 @@ print_wrong_sym_msg (const bool txt_color, const unsigned short int pos)
                         );
     else
         fprintf (stdout, WARN_UNCORR_SYM, pos);
- 
+
 }
 
 void
@@ -292,18 +310,18 @@ prepare_result (const char inval[restrict static MIN_STR_LEN],
 {
     if (is_approp_sz (inval))
     {
-        if (check) 
+        if (check)
         {
-            
+
             size_t i = MIN_STR_LEN;                                       // no sense to use 0
             while (inval[i] != '\0')
                 { ++i; }
             --i;
 
             char buffer[MAX_STR_LEN] = {0};
-            
+
             size_t j;
-            for (j = 0; j < i; ++j) 
+            for (j = 0; j < i; ++j)
             {
                 buffer[j] = inval[j];
             }
@@ -425,7 +443,7 @@ prepare_result (const char inval[restrict static MIN_STR_LEN],
                                               C_FIN,
                                               S_RESET
                                               );
-                            
+
                             fprintf (stdout, " (Last digit should be: ");
                             fprintf (stdout, "%c%c%d%c%d%c" \
                                              "%d" \
@@ -442,12 +460,13 @@ prepare_result (const char inval[restrict static MIN_STR_LEN],
                             fprintf (stdout, ")\n");
                         }
                         else // (!color)
-                            fprintf (stdout, "%s is NOT VALID! (Last digit should be: %d)\n", inval, cld);
+                            fprintf (stdout, "%s is NOT VALID! (Last digit " \
+                                             "should be: %d)\n", inval, cld);
                     }
                 }
                 else
                 {
-                    //print [ERR] wrong symbol on pos [i], e.g. (i+1) 
+                    //print [ERR] wrong symbol on pos [i], e.g. (i+1)
                     /* Uncorrect symbol in input string (not a digit) [ IN THE LAST CHECKED DIGIT ] */
                     /* print: "Uncorrect symbol in input string on [pos]: [%d]\n", (i+1)); */
 

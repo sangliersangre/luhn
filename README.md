@@ -3,7 +3,7 @@ Luhn
 
 ## Description ##
 
-Tiny program for calculating control number using Luhn algorythm.  
+Tiny CLI program for calculating control number using [Luhn algorithm](https://en.wikipedia.org/wiki/Luhn_algorithm).  
 
 Made for POSIX systems. (Linux, MacOS, etc.)  
 Compiles with both "GCC" and "Clang" compilers.
@@ -81,14 +81,35 @@ cc -O2 -std=c2x -Wall luhn.c -o luhn
 4. <code>__$> luhn -c[v/s/i] 1234567 [...]__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*luhn --color 1234567*</code>)  
        *Coloured* output.  
 
-5. <code>__$> cat filename1.txt | luhn -i__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*... | luhn --stdin*</code>)  
+5. <code>__$> luhn [-c] --check 1234567 [...]__</code>  
+       Output:
+       ```
+         1234567 is NOT VALID! (Last digit should be: 6)
+       ```  
+
+6. <code>__$> cat filename1.txt | luhn -i[cv]__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*... | luhn --stdin [--color --verbose]*</code>)  
        Output:  
          1234567**x**  
          7654321**y**  
          ...  
+          <code>&nbsp;&nbsp;&nbsp;&nbsp;</code>  
+          OR  
+          <code>&nbsp;&nbsp;&nbsp;&nbsp;</code>  
+<code>__$> cat filename1.txt | luhn -i[cv] --check__</code> <code>&nbsp;&nbsp;&nbsp;&nbsp;</code> (or: <code>*... | luhn --stdin --check*</code>)  
+       Output:  
+         1234567**x** is valid  
+         7654321**y** is NOT VALID! (Last digit should be: z)  
+         ...  
 
-6. <code>__$> luhn -i < filename1.txt > filename2.txt__</code>  
+7. <code>__$> luhn -i < filename1.txt > filename2.txt__</code>  
        Input:<code>&nbsp;&nbsp;<-<-<&nbsp;</code>  filename1.txt  
        Output:<code>&nbsp;>->->&nbsp;</code>  filename2.txt  
+       
+       <code>&nbsp;&nbsp;&nbsp;&nbsp;</code>  
+       OR  
+       <code>&nbsp;&nbsp;&nbsp;&nbsp;</code>  
+  <code>__$> luhn -i --check < filename1.txt > filename2.txt__</code>  
+        Input:<code>&nbsp;&nbsp;<-<-<&nbsp;</code>  filename1.txt  
+        Output:<code>&nbsp;>->->&nbsp;</code>  filename2.txt  
 
 ***
